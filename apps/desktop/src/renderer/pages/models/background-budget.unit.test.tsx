@@ -69,12 +69,12 @@ test('the agent pause notice offers resume instead of the budget copy', () => {
   const english = renderToStaticMarkup(
     <BackgroundBudgetNotice pause={{ reason: 'agent_paused' }} />,
   );
-  assert.match(english, /Automatic work is paused/);
-  assert.match(english, /Resume automatic work/);
-
-  // Restore the shared language so the remaining cases start from Simplified Chinese.
+  // Restore the shared language before asserting, so a failed expectation cannot leak English into
+  // the remaining cases.
   language = 'zh-CN';
   initializeLanguage();
+  assert.match(english, /This assistant&#x27;s automatic work is paused/);
+  assert.match(english, /Resume automatic work/);
 });
 
 test('the paused notice shows the reset in UTC when the budget timezone is unsupported', () => {
