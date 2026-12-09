@@ -14,12 +14,13 @@ const stateSchema = z.strictObject({
 });
 type State = z.infer<typeof stateSchema>;
 const collection = 'automatic-work';
-const id = 'account';
+const id = 'switch';
 const initial: State = { paused: false, changedAt: null };
 
 /**
- * Persists the account-wide automatic work switch. Every admission check reads it, so a pause set
- * in one client stops schedules, events and background jobs everywhere until it is turned off.
+ * Persists one automatic work switch per agent. Admission checks run in the agent's own data scope,
+ * so pausing one agent stops only that agent's schedules, events and background jobs while the other
+ * agents on the same account keep working.
  */
 export function createAutomaticWorkService(options: {
   storage: StorageService;
@@ -34,9 +35,7 @@ export function createAutomaticWorkService(options: {
   }
   async function read(context: RequestContext): Promise<State> {
     assertDataScope(context.scope);
-    const row = await options.storage.accountTransaction(context, (tx) =>
-      tx.get<State>(collection, id),
-    );
+    const row = await options.storage.transaction(context, (tx) => tx.get<State>(collection, id));
     return row ? stateSchema.parse(row.value) : initial;
   }
   return {
@@ -49,7 +48,7 @@ export function createAutomaticWorkService(options: {
     async update(context, input) {
       if (typeof input?.paused !== 'boolean')
         throw new ApplicationError('invalid_request', 'A paused flag is required');
-      const state = await options.storage.accountTransaction(context, async (tx) => {
+      const state = await options.storage.transaction(context, async (tx) => {
         const row = await tx.get<State>(collection, id);
         const current = row ? stateSchema.parse(row.value) : initial;
         if (current.paused === input.paused) return current;

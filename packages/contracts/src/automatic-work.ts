@@ -1,9 +1,9 @@
 import type { RequestContext } from './common.js';
 
 /**
- * Account-wide switch that stops automatic work from starting. It is the single control a person
- * uses to stop schedules, events and background jobs from launching new runs; work already queued
- * stays queued so resuming loses nothing.
+ * Per-agent switch that stops automatic work from starting. It is the single control a person uses
+ * to pause one agent's schedules, events and background jobs; other agents on the same account keep
+ * working, and work already queued stays queued so resuming loses nothing.
  */
 export interface AutomaticWorkSnapshot {
   paused: boolean;
