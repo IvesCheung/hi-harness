@@ -56,6 +56,27 @@ test('the paused notice shows the denied usage snapshot and its local cycle rese
   assert.doesNotMatch(legacy, /Token/);
 });
 
+test('the agent pause notice offers resume instead of the budget copy', () => {
+  language = 'zh-CN';
+  initializeLanguage();
+  const html = renderToStaticMarkup(<BackgroundBudgetNotice pause={{ reason: 'agent_paused' }} />);
+  assert.match(html, /自动工作已暂停/);
+  assert.match(html, /<button type="button">恢复自动工作<\/button>/);
+  assert.doesNotMatch(html, /后台预算/);
+
+  language = 'en';
+  initializeLanguage();
+  const english = renderToStaticMarkup(
+    <BackgroundBudgetNotice pause={{ reason: 'agent_paused' }} />,
+  );
+  assert.match(english, /Automatic work is paused/);
+  assert.match(english, /Resume automatic work/);
+
+  // Restore the shared language so the remaining cases start from Simplified Chinese.
+  language = 'zh-CN';
+  initializeLanguage();
+});
+
 test('the paused notice shows the reset in UTC when the budget timezone is unsupported', () => {
   const html = renderToStaticMarkup(
     <BackgroundBudgetNotice
